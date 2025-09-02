@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Parking Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center p-6">
+  
+  <!-- Title -->
+  <h1 class="text-3xl font-bold text-gray-800 mb-8">🚗 Smart Parking Dashboard</h1>
+  
+  <!-- Summary -->
+  <div class="mb-6 text-center">
+    <p id="summary" class="text-lg text-gray-600">Loading slot data...</p>
+  </div>
+
+  <!-- Slots Container -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full max-w-5xl">
+    <!-- Slot 1 -->
+    <div id="slot1" class="slot-card">
+      <h2 class="text-xl font-semibold">Slot 1</h2>
+      <p class="status-text mt-2 text-lg"></p>
+    </div>
+    <!-- Slot 2 -->
+    <div id="slot2" class="slot-card">
+      <h2 class="text-xl font-semibold">Slot 2</h2>
+      <p class="status-text mt-2 text-lg"></p>
+    </div>
+    <!-- Slot 3 -->
+    <div id="slot3" class="slot-card">
+      <h2 class="text-xl font-semibold">Slot 3</h2>
+      <p class="status-text mt-2 text-lg"></p>
+    </div>
+  </div>
+
+  <!-- Tailwind Card Styling -->
+  <style>
+    .slot-card {
+      @apply flex flex-col items-center justify-center rounded-2xl shadow-lg h-48 transition duration-300;
+    }
+    .slot-free {
+      @apply bg-green-500 text-white;
+    }
+    .slot-occupied {
+      @apply bg-red-500 text-white;
+    }
+  </style>
+
+  <!-- Script to fetch status -->
+  <script>
+    async function fetchStatus() {
+      let response = await fetch("/status");
+      let data = await response.json();
+      
+      let freeCount = 0, occCount = 0;
+
+      for (let i=1; i<=3; i++) {
+        let slot = document.getElementById("slot"+i);
+        let statusText = slot.querySelector(".status-text");
+
+        if (data["slot"+i] === 1) {
+          slot.className = "slot-card slot-occupied";
+          statusText.textContent = "Occupied";
+          occCount++;
+        } else {
+          slot.className = "slot-card slot-free";
+          statusText.textContent = "Free";
+          freeCount++;
+        }
+      }
+
+      document.getElementById("summary").textContent = 
+        `Available: ${freeCount} | Occupied: ${occCount}`;
+    }
+
+    setInterval(fetchStatus, 2000);
+    fetchStatus();
+  </script>
+
+</body>
+</html>
